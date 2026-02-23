@@ -13,16 +13,39 @@ class CotizacionController extends Controller
 
     public function calcular(Request $request)
     {
-        $producto = $request->input('producto');
-        $cantidad = $request->input('cantidad');
-        $precio_unitario = $request->input('precio_unitario');
+        $productos = $request->input('producto');
+        $cantidades = $request->input('cantidad');
+        $precios = $request->input('precio_unitario');
 
         $iva_porcentaje = 0.19;
 
-        $subtotal = $cantidad * $precio_unitario;
-        $iva = $subtotal * $iva_porcentaje;
-        $total = $subtotal + $iva;
+        $items = [];
+        $gran_subtotal = 0;
+        $gran_iva = 0;
+        $gran_total = 0;
 
-        return view('resultado', compact('producto', 'cantidad', 'precio_unitario', 'subtotal', 'iva', 'total'));
+        foreach ($productos as $i => $producto) {
+            $cantidad = $cantidades[$i];
+            $precio_unitario = $precios[$i];
+
+            $subtotal = $cantidad * $precio_unitario;
+            $iva = $subtotal * $iva_porcentaje;
+            $total = $subtotal + $iva;
+
+            $items[] = [
+                'producto'       => $producto,
+                'cantidad'       => $cantidad,
+                'precio_unitario'=> $precio_unitario,
+                'subtotal'       => $subtotal,
+                'iva'            => $iva,
+                'total'          => $total,
+            ];
+
+            $gran_subtotal += $subtotal;
+            $gran_iva      += $iva;
+            $gran_total    += $total;
+        }
+
+        return view('resultado', compact('items', 'gran_subtotal', 'gran_iva', 'gran_total'));
     }
 }
